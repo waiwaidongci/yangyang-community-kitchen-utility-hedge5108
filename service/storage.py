@@ -39,6 +39,10 @@ class Storage:
         db.row_factory = sqlite3.Row
         try:
             db.execute("PRAGMA foreign_keys=ON")
+            # WAL + NORMAL is the durable-enough fast setting: commits do not
+            # fsync the WAL on every transaction, which keeps short audit/read
+            # transactions comfortably inside the 80 ms read-back budget.
+            db.execute("PRAGMA synchronous=NORMAL")
             yield db
         finally:
             db.close()

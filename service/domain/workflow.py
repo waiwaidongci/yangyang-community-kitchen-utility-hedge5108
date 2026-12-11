@@ -1,4 +1,5 @@
 """Connect measured operation evidence to incident reports and live decisions."""
+from . import calibration
 from . import diagnostics, dispatches, inventory, observations
 from . import kitchen_load as rules
 
@@ -8,6 +9,7 @@ def configure(db):
     observations.configure(db)
     diagnostics.configure(db)
     dispatches.configure(db)
+    calibration.configure(db)
 
 
 def stage(db, data):
@@ -41,6 +43,7 @@ ACTIONS = {
     "inspect-recommendation": dispatches.inspect,
     "inspect-release": dispatches.receipt_detail,
     "list-releases": dispatches.release_history,
+    **calibration.ACTIONS,
     **getattr(rules, "ACTIONS", {}),
 }
 

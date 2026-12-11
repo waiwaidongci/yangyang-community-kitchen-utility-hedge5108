@@ -125,3 +125,25 @@ Content-Type: application/json
   "finish": 1796850000,
   "deadline": 1796849900
 }
+
+###
+# 校表分摊：公单 12 元，三张两两合请报价各 6 元 -> 三家各 4 元，每张报价超出 2 元
+POST {{base}}/v1/actions/allocate-calibration
+Content-Type: application/json
+
+{
+  "stalls": ["甲", "乙", "丙"],
+  "bill_amount": 12,
+  "quotes": [
+    {"combination": ["甲", "乙"], "price": 6},
+    {"combination": ["乙", "丙"], "price": 6},
+    {"combination": ["甲", "丙"], "price": 6}
+  ]
+}
+
+###
+# 凭收据号回读盖章时的公单、实收与承诺（钱数与承诺出自同一次盖章）
+POST {{base}}/v1/actions/read-stall-receipt
+Content-Type: application/json
+
+{"receipt_no": "RC-DEMO-001"}

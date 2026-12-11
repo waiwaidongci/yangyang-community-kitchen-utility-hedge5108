@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db /tmp/cal-demo.sqlite3 demo --scenario fixtures/calibration.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
@@ -47,10 +48,13 @@ service/             业务服务包
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     kitchen_load.py    Rank complete public-kitchen preparation alternatives under doorway and load budgets.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
+    calibration_core.py  校表履历修复、整数最小最大合请分摊、收据承诺与结账算术（纯规则）。
+    calibration.py     校表案件、公单、报价、盖章收据、收款、互助金与结账动作及持久化。
+    settlement.py      结算子系统的稳定导入路径（re-export）。
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
-docs/                API、运维与业务操作步骤
+fixtures/            演示步骤及可复用业务示例输入（demo.json 为排班流程，calibration.json 为校表收费流程）
+docs/                API、运维与业务操作步骤（CALIBRATION.md 为校表/分摊/收据/互助金说明）
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
 compose.yaml         本机 API 服务、健康检查和 SQLite 命名卷
@@ -62,5 +66,6 @@ Makefile             test、demo 和 run 快捷命令
 ## 操作资料
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
+- [共享炉校表：履历修复、报价分摊、盖章收据与互助金结账](docs/CALIBRATION.md)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)

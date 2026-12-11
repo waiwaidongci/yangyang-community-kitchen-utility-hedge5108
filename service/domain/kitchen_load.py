@@ -57,6 +57,20 @@ def analyze(catalog, rows):
         low, high = min(row["start_at"] for row in data), max(row["end_at"] for row in data)
         spikes = [(a, b, level) for a, b, level in load_curve(data, low, high) if level > limit]
         if spikes:
+            # Merge adjacent spike pieces that carry the same excess level.  A
+            # zero-kilowatt registration (a connected but unfired pot) adds
+            # endpoints without power and must not fragment one overload into
+            # several evidence intervals, which would otherwise fabricate an
+            # extra history change with the same residual.  A genuine level
+            # change (e.g. one extra kilowatt in the middle) stays split.
+            merged = []
+            for a, b, level in spikes:
+                if merged and merged[-1][1] == a and merged[-1][2] == level:
+                    previous = merged[-1]
+                    merged[-1] = (previous[0], b, level)
+                else:
+                    merged.append((a, b, level))
+            spikes = merged
             residual = sum((b - a) * (level - limit) for a, b, level in spikes)
             issues.append(diag.finding("furnace_overload_kw_seconds", key, residual, {"limit": limit, "intervals": spikes}))
         for left in data:

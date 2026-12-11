@@ -1,0 +1,122 @@
+[
+  {
+    "action": "open-calibration-case",
+    "data": {
+      "case_id": "cal-demo",
+      "title": "树街三摊位共用炉校表",
+      "furnace": "stove-main",
+      "rating_kw": 10,
+      "stalls": ["甲", "乙", "丙"]
+    },
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "repair-calibration-history",
+    "data": {
+      "case_id": "cal-demo",
+      "rating_kw": 10,
+      "frames": [
+        {
+          "revision": 1,
+          "readings": [
+            {"event": "jia-load", "stall": "甲", "start_at": 1796900000, "end_at": 1796900060, "kw": 4},
+            {"event": "yi-load", "stall": "乙", "start_at": 1796900000, "end_at": 1796900060, "kw": 4},
+            {"event": "bing-load", "stall": "丙", "start_at": 1796900000, "end_at": 1796900060, "kw": 4}
+          ]
+        },
+        {
+          "revision": 2,
+          "readings": [
+            {"event": "jia-load", "stall": "甲", "start_at": 1796900000, "end_at": 1796900060, "kw": 4},
+            {"event": "yi-load", "stall": "乙", "start_at": 1796900000, "end_at": 1796900060, "kw": 4},
+            {"event": "bing-load", "stall": "丙", "start_at": 1796900000, "end_at": 1796900060, "kw": 4},
+            {"event": "idle-pot", "start_at": 1796900020, "end_at": 1796900040, "kw": 0, "registered": true,
+             "note": "没开火的锅接了二十秒电，读数为零"}
+          ]
+        }
+      ],
+      "recorded_events": [
+        {"revision": 1, "event": "open", "rule": "furnace_overload_kw_seconds", "subject": "stove-main",
+         "residual": 120, "evidence": {"limit": 10, "intervals": [[1796900000, 1796900060, 12]]}},
+        {"revision": 2, "event": "update", "rule": "furnace_overload_kw_seconds", "subject": "stove-main",
+         "residual": 120, "evidence": {"limit": 10,
+           "intervals": [[1796900000, 1796900020, 12], [1796900020, 1796900040, 12], [1796900040, 1796900060, 12]]}}
+      ]
+    },
+    "expect": {"case_id": "cal-demo", "spurious_change_count": 1, "current_overload_kw_seconds": 120}
+  },
+  {
+    "action": "issue-calibration-bill",
+    "data": {"case_id": "cal-demo", "bill_id": "bill-demo-1", "amount": 12,
+             "reason": "修复后履历办理一次校表公单", "source": "repair-revision-2"},
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "record-calibration-quotes",
+    "data": {"case_id": "cal-demo", "quotes": [
+      {"combination": ["甲", "乙"], "price": 6, "quote_id": "q-jia-yi"},
+      {"combination": ["乙", "丙"], "price": 6, "quote_id": "q-yi-bing"},
+      {"combination": ["甲", "丙"], "price": 6, "quote_id": "q-jia-bing"}
+    ]},
+    "expect": {"recorded": 3}
+  },
+  {
+    "action": "allocate-calibration",
+    "data": {"case_id": "cal-demo"},
+    "expect": {"max_overcharge": 2, "allocations": {"甲": 4, "乙": 4, "丙": 4}}
+  },
+  {
+    "action": "issue-stall-receipt",
+    "data": {"case_id": "cal-demo", "receipt_no": "RC-DEMO-001", "stall": "甲",
+             "kind": "settled", "amount": 4, "note": "摊主离场前要求的盖章结清收据"},
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "read-stall-receipt",
+    "data": {"receipt_no": "RC-DEMO-001"},
+    "expect": {"received_amount": 4, "settled": true,
+               "bill_at_stamp": {"bill_id": "bill-demo-1", "version": 1, "amount": 12, "status": "open"}}
+  },
+  {
+    "action": "amend-calibration-bill",
+    "data": {"case_id": "cal-demo", "bill_id": "bill-demo-2", "amount": 18,
+             "reason": "迟到测量更正：中间二十秒真的多用一千瓦", "source": "measurement-correction"},
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "allocate-calibration",
+    "data": {"case_id": "cal-demo"},
+    "expect": {"max_overcharge": 6, "allocations": {"甲": 6, "乙": 6, "丙": 6}}
+  },
+  {
+    "action": "collect-stall-payment",
+    "data": {"case_id": "cal-demo", "stall": "乙", "amount": 6, "payment_id": "demo-pay-yi"},
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "collect-stall-payment",
+    "data": {"case_id": "cal-demo", "stall": "丙", "amount": 6, "payment_id": "demo-pay-bing"},
+    "expect": {"replayed": false}
+  },
+  {
+    "action": "topup-mutual-fund",
+    "data": {"amount": 2, "fund_id": "mutual-aid", "request_id": "demo-fund-topup"},
+    "expect": {"balance": 2, "replayed": false}
+  },
+  {
+    "action": "checkout-calibration",
+    "data": {"case_id": "cal-demo"},
+    "expect": {"status": "closed"}
+  },
+  {
+    "action": "read-stall-receipt",
+    "data": {"receipt_no": "RC-DEMO-001"},
+    "expect": {"received_amount": 4, "settled": true,
+               "bill_at_stamp": {"bill_id": "bill-demo-1", "version": 1, "amount": 12, "status": "open"}}
+  },
+  {
+    "action": "inspect-calibration-checkout",
+    "data": {"case_id": "cal-demo"},
+    "expect": {"status": "closed", "bill_id": "bill-demo-2", "shortfall": 0}
+  }
+]
